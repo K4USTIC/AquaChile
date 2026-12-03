@@ -7,7 +7,8 @@
     "start": "node index.js",
     "dev": "nodemon index.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "keywords": [
     "aquachile",
@@ -32,6 +33,7 @@
     "word-extractor": "^1.0.4"
   },
   "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
     "nodemon": "^3.1.14",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
