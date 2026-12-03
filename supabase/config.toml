@@ -1,0 +1,2 @@
+[functions.enviar-confirmacion]
+verify_jwt = false

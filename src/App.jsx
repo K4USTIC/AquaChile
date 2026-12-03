@@ -1,38 +1,41 @@
+
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
-// Importamos componentes públicos
+// Layout compartido de las páginas públicas
+import PublicLayout from "./components/PublicLayout/PublicLayout";
+
+// Páginas públicas
 import Home from "./components/Home/Home";
 import Login from "./components/login/login";
 import SolicitudEvaluacionForm from "./components/SolicitudEvaluacionForm/SolicitudEvaluacionForm";
 
-// Importamos componentes del entorno privado (Dashboard)
+// Entorno privado
 import DashboardLayout from "./components/Layout/DashboardLayout";
 import Dashboard from "./components/Dashboard/Dashboard";
 import EvaluacionDetalle from "./components/EvaluacionDetalle/EvaluacionDetalle";
+import Calendario from "./components/Calendario/Calendario";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* RUTAS PÚBLICAS */}
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/formulario" element={<SolicitudEvaluacionForm />} />
-
-        {/* RUTAS PRIVADAS (Envuelta en el Layout para que tengan la barra superior) */}
-        <Route element={<DashboardLayout />}>
-          {/* Ruta principal del Dashboard (Muestra todos) */}
-          <Route path="/dashboard" element={<Dashboard />} />
-          
-          {/* Ruta dinámica para los filtros (Pendientes, En Proceso, Completados) */}
-          <Route path="/dashboard/:filtro" element={<Dashboard />} />
-          
-          {/* Ruta para ver el detalle y evaluar a un candidato específico */}
-          <Route path="/evaluacion/:id" element={<EvaluacionDetalle />} />
+        {/* PÁGINAS PÚBLICAS CON NAVBAR COMPARTIDO */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/formulario" element={<SolicitudEvaluacionForm />} />
         </Route>
 
-        {/* Cualquier error en la URL manda al Home */}
+        {/* ENTORNO PRIVADO */}
+        <Route element={<DashboardLayout />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/dashboard/:filtro" element={<Dashboard />} />
+          <Route path="/evaluacion/:id" element={<EvaluacionDetalle />} />
+          <Route path="/calendario" element={<Calendario />} />
+        </Route>
+
+        {/* RUTA NO ENCONTRADA */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

@@ -1,3 +1,4 @@
+
 // src/components/SolicitudEvaluacionForm/SolicitudEvaluacionForm.test.jsx
 import React from "react";
 import { describe, it, expect, vi } from "vitest";
@@ -21,6 +22,7 @@ const botonEnviar = () => screen.getByRole("button", { name: "Solicitar evaluaci
 // Completa todos los campos con datos válidos (sin enviar)
 async function llenarFormularioValido(u) {
   await u.type(screen.getByLabelText("Nombre del candidato"), "Juan Pérez");
+  await u.type(screen.getByLabelText("Correo electrónico del candidato"), "juan@gmail.com");
   await u.selectOptions(screen.getByLabelText("Familia de cargo"), "Finanzas");
   await u.selectOptions(screen.getByLabelText("Nombre del cargo"), "Analista Contable");
   await u.upload(screen.getByLabelText("Curriculum Vitae"), pdf);
@@ -32,6 +34,7 @@ describe("SolicitudEvaluacionForm", () => {
     render(<SolicitudEvaluacionForm />);
     expect(screen.getByRole("heading", { name: "Solicitud de Evaluación Psicolaboral" })).toBeInTheDocument();
     expect(screen.getByLabelText("Nombre del candidato")).toBeInTheDocument();
+    expect(screen.getByLabelText("Correo electrónico del candidato")).toBeInTheDocument();
     expect(screen.getByLabelText("Familia de cargo")).toBeInTheDocument();
     expect(screen.getByLabelText("Nombre del cargo")).toBeInTheDocument();
     expect(screen.getByLabelText("Curriculum Vitae")).toBeInTheDocument();
@@ -40,7 +43,9 @@ describe("SolicitudEvaluacionForm", () => {
   it("al enviar vacío muestra un error por cada campo", async () => {
     render(<SolicitudEvaluacionForm />);
     await usuario().click(botonEnviar());
+
     expect(screen.getByText("El nombre del candidato es obligatorio.")).toBeInTheDocument();
+    expect(screen.getByText("El correo electrónico es obligatorio.")).toBeInTheDocument();
     expect(screen.getByText("Debe seleccionar una familia de cargo.")).toBeInTheDocument();
     expect(screen.getByText("El nombre del cargo es obligatorio.")).toBeInTheDocument();
     expect(screen.getByText("Debe adjuntar el Curriculum Vitae.")).toBeInTheDocument();
@@ -89,10 +94,18 @@ describe("SolicitudEvaluacionForm", () => {
     expect(screen.getByText(/SOL-004/)).toBeInTheDocument(); // muestra el N° que asignó la base de datos
     expect(crearSolicitud).toHaveBeenCalledTimes(1);
     expect(crearSolicitud).toHaveBeenCalledWith(
-      expect.objectContaining({ nombreCandidato: "Juan Pérez", familiaCargo: "Finanzas", nombreCargo: "Analista Contable", cv: pdf })
+      expect.objectContaining({
+        nombreCandidato: "Juan Pérez",
+        email: "juan@gmail.com",
+        familiaCargo: "Finanzas",
+        nombreCargo: "Analista Contable",
+        cv: pdf,
+      })
     );
+
     // El formulario queda vacío para una nueva solicitud
     expect(screen.getByLabelText("Nombre del candidato")).toHaveValue("");
+    expect(screen.getByLabelText("Correo electrónico del candidato")).toHaveValue("");
     expect(screen.getByLabelText("Familia de cargo")).toHaveValue("");
     expect(screen.queryByText("cv-juan.pdf")).not.toBeInTheDocument();
   });
@@ -108,6 +121,7 @@ describe("SolicitudEvaluacionForm", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo guardar la solicitud: sin conexión");
     expect(screen.queryByText(/ingresada correctamente/)).not.toBeInTheDocument();
     expect(screen.getByLabelText("Nombre del candidato")).toHaveValue("Juan Pérez");
+    expect(screen.getByLabelText("Correo electrónico del candidato")).toHaveValue("juan@gmail.com");
     expect(screen.getByText("cv-juan.pdf")).toBeInTheDocument();
   });
 

@@ -1,5 +1,17 @@
-node_modules
+
+node_modules/
+build/
+coverage/
+
 .env
-.env.local
-build
-coverage
+.env.*
+!.env.example
+
+.DS_Store
+
+project/
+
+# Archivos temporales de Supabase
+supabase/.temp/
+
+.codesandbox/

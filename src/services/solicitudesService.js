@@ -1,3 +1,4 @@
+
 // src/services/solicitudesService.js
 // Toda la comunicación con Supabase vive aquí. Los componentes NO conocen Supabase:
 // solo llaman a estas funciones. Así es fácil de testear y de cambiar.
@@ -14,16 +15,25 @@ export const MENSAJE_SIN_CONFIGURAR =
 // La base guarda snake_case (familia_cargo); la app usa camelCase (familiaCargo).
 export function mapearSolicitud(fila) {
   // Al pedir "evaluaciones(...)" junto a la solicitud, Supabase la devuelve como objeto o como arreglo
-  const evaluacion = Array.isArray(fila.evaluaciones) ? fila.evaluaciones[0] : fila.evaluaciones;
+  const evaluacion = Array.isArray(fila.evaluaciones)
+    ? fila.evaluaciones[0]
+    : fila.evaluaciones;
+
   return {
     id: fila.id,
     candidato: fila.candidato,
+    email: fila.email ?? null,
     familiaCargo: fila.familia_cargo,
     cargo: fila.cargo,
     fechaSolicitud: fila.fecha_solicitud,
     estado: fila.estado,
     cvPath: fila.cv_path ?? null,
-    evaluacion: evaluacion ? { resultado: evaluacion.resultado, informe: evaluacion.informe } : null,
+    evaluacion: evaluacion
+      ? {
+          resultado: evaluacion.resultado,
+          informe: evaluacion.informe,
+        }
+      : null,
   };
 }
 
@@ -49,7 +59,11 @@ export function createSolicitudesService(client) {
         .select("*")
         .order("created_at", { ascending: false })
         .order("id", { ascending: false });
-      if (error) throw new Error(`No se pudieron cargar las solicitudes: ${error.message}`);
+
+      if (error) {
+        throw new Error(`No se pudieron cargar las solicitudes: ${error.message}`);
+      }
+
       return data.map(mapearSolicitud);
     },
 
@@ -60,27 +74,44 @@ export function createSolicitudesService(client) {
         .select("*, evaluaciones(resultado, informe)")
         .eq("id", id)
         .maybeSingle();
-      if (error) throw new Error(`No se pudo cargar la solicitud: ${error.message}`);
+
+      if (error) {
+        throw new Error(`No se pudo cargar la solicitud: ${error.message}`);
+      }
+
       return data ? mapearSolicitud(data) : null;
     },
 
     // Sube el CV al Storage y luego inserta la fila. Si el insert falla, borra el CV subido.
-    async crearSolicitud({ nombreCandidato, familiaCargo, nombreCargo, cv }) {
+    async crearSolicitud({
+      nombreCandidato,
+      email,
+      familiaCargo,
+      nombreCargo,
+      cv,
+    }) {
       const cliente = db();
       let cvPath = null;
 
       if (cv) {
-        cvPath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${nombreArchivoSeguro(cv.name)}`;
+        cvPath = `${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 8)}-${nombreArchivoSeguro(cv.name)}`;
+
         const { error: errorSubida } = await cliente.storage
           .from(BUCKET_CVS)
           .upload(cvPath, cv, { contentType: cv.type, upsert: false });
-        if (errorSubida) throw new Error(`No se pudo subir el CV: ${errorSubida.message}`);
+
+        if (errorSubida) {
+          throw new Error(`No se pudo subir el CV: ${errorSubida.message}`);
+        }
       }
 
       const { data, error } = await cliente
         .from(TABLA_SOLICITUDES)
         .insert({
           candidato: nombreCandidato.trim(),
+          email: email.trim(),
           familia_cargo: familiaCargo,
           cargo: nombreCargo,
           cv_path: cvPath,
@@ -96,30 +127,48 @@ export function createSolicitudesService(client) {
             /* si no se puede limpiar, igual avisamos del error original */
           }
         }
+
         throw new Error(`No se pudo guardar la solicitud: ${error.message}`);
       }
+
       return mapearSolicitud(data);
     },
 
     // Guarda (o actualiza) el informe y marca la solicitud como Completada
     async guardarEvaluacion(id, { resultado, informe }) {
       const cliente = db();
+
       const { error } = await cliente
         .from(TABLA_EVALUACIONES)
-        .upsert({ solicitud_id: id, resultado, informe }, { onConflict: "solicitud_id" });
-      if (error) throw new Error(`No se pudo guardar la evaluación: ${error.message}`);
+        .upsert(
+          { solicitud_id: id, resultado, informe },
+          { onConflict: "solicitud_id" }
+        );
+
+      if (error) {
+        throw new Error(`No se pudo guardar la evaluación: ${error.message}`);
+      }
 
       const { error: errorEstado } = await cliente
         .from(TABLA_SOLICITUDES)
         .update({ estado: "Completada" })
         .eq("id", id);
-      if (errorEstado) throw new Error(`No se pudo actualizar el estado: ${errorEstado.message}`);
+
+      if (errorEstado) {
+        throw new Error(`No se pudo actualizar el estado: ${errorEstado.message}`);
+      }
     },
 
     // URL temporal para descargar el CV (el bucket es privado)
     async obtenerUrlCV(cvPath) {
-      const { data, error } = await db().storage.from(BUCKET_CVS).createSignedUrl(cvPath, SEGUNDOS_URL_CV);
-      if (error) throw new Error(`No se pudo obtener el CV: ${error.message}`);
+      const { data, error } = await db()
+        .storage.from(BUCKET_CVS)
+        .createSignedUrl(cvPath, SEGUNDOS_URL_CV);
+
+      if (error) {
+        throw new Error(`No se pudo obtener el CV: ${error.message}`);
+      }
+
       return data.signedUrl;
     },
   };

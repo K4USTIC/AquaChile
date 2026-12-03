@@ -1,3 +1,4 @@
+
 // src/services/solicitudesService.test.js
 // Prueba la "capa de base de datos" con un cliente de Supabase FALSO:
 // verificamos qué tabla/columnas se consultan y cómo se transforman las respuestas,
@@ -11,8 +12,6 @@ import {
 } from "./solicitudesService";
 
 // ---- Cliente falso -------------------------------------------------------
-// Una consulta falsa: cada método (select, eq, ...) devuelve la misma consulta para poder encadenar,
-// y al hacer "await" entrega el resultado que le indicamos (como lo haría Supabase).
 function crearConsulta(resultado) {
   const consulta = {};
   ["select", "order", "eq", "insert", "update", "upsert", "single", "maybeSingle"].forEach((metodo) => {
@@ -22,8 +21,6 @@ function crearConsulta(resultado) {
   return consulta;
 }
 
-// resultados: { solicitudes: { data, error }, evaluaciones: { data, error } }
-// storage:    { upload, createSignedUrl, remove } (resultados que devuelve el Storage)
 function crearClienteFalso({ resultados = {}, storage = {} } = {}) {
   const consultas = {};
   const bucket = {
@@ -44,6 +41,7 @@ function crearClienteFalso({ resultados = {}, storage = {} } = {}) {
 const FILA_DB = {
   id: "SOL-001",
   candidato: "Juan Pérez",
+  email: "juan@gmail.com",
   familia_cargo: "Recursos Humanos",
   cargo: "Analista de Selección",
   fecha_solicitud: "2026-10-05",
@@ -57,6 +55,7 @@ describe("mapearSolicitud", () => {
     expect(mapearSolicitud(FILA_DB)).toEqual({
       id: "SOL-001",
       candidato: "Juan Pérez",
+      email: "juan@gmail.com",
       familiaCargo: "Recursos Humanos",
       cargo: "Analista de Selección",
       fechaSolicitud: "2026-10-05",
@@ -64,6 +63,10 @@ describe("mapearSolicitud", () => {
       cvPath: "123-abc-cv.pdf",
       evaluacion: null,
     });
+  });
+
+  it("si no hay correo deja email en null", () => {
+    expect(mapearSolicitud({ ...FILA_DB, email: null }).email).toBeNull();
   });
 
   it("si no hay CV deja cvPath en null", () => {
@@ -111,6 +114,7 @@ describe("listarSolicitudes", () => {
     expect(consultas.solicitudes.order).toHaveBeenCalledWith("created_at", { ascending: false });
     expect(lista).toHaveLength(1);
     expect(lista[0].familiaCargo).toBe("Recursos Humanos");
+    expect(lista[0].email).toBe("juan@gmail.com");
   });
 
   it("devuelve un arreglo vacío si no hay solicitudes", async () => {
@@ -134,6 +138,7 @@ describe("obtenerSolicitud", () => {
     expect(consultas.solicitudes.select).toHaveBeenCalledWith("*, evaluaciones(resultado, informe)");
     expect(consultas.solicitudes.eq).toHaveBeenCalledWith("id", "SOL-001");
     expect(solicitud.id).toBe("SOL-001");
+    expect(solicitud.email).toBe("juan@gmail.com");
   });
 
   it("devuelve null si el ID no existe", async () => {
@@ -153,12 +158,13 @@ describe("crearSolicitud", () => {
   const cv = new File(["cv"], "Currículum Juan.pdf", { type: "application/pdf" });
   const datos = {
     nombreCandidato: "  Juan Pérez ",
+    email: "  juan@gmail.com ",
     familiaCargo: "Recursos Humanos",
     nombreCargo: "Analista de Selección",
     cv,
   };
 
-  it("sube el CV al bucket «cvs» y guarda la solicitud con la ruta del archivo", async () => {
+  it("sube el CV al bucket «cvs» y guarda la solicitud con la ruta del archivo y el correo", async () => {
     const { cliente, consultas, bucket } = crearClienteFalso({
       resultados: { solicitudes: { data: { ...FILA_DB, id: "SOL-004" }, error: null } },
     });
@@ -171,12 +177,14 @@ describe("crearSolicitud", () => {
     expect(opciones).toEqual({ contentType: "application/pdf", upsert: false });
 
     expect(consultas.solicitudes.insert).toHaveBeenCalledWith({
-      candidato: "Juan Pérez", // sin espacios sobrantes
+      candidato: "Juan Pérez",
+      email: "juan@gmail.com",
       familia_cargo: "Recursos Humanos",
       cargo: "Analista de Selección",
       cv_path: ruta,
     });
     expect(creada.id).toBe("SOL-004");
+    expect(creada.email).toBe("juan@gmail.com");
   });
 
   it("si falla la subida del CV no guarda la solicitud", async () => {

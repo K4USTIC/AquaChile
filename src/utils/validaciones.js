@@ -1,3 +1,4 @@
+
 // src/utils/validaciones.js
 
 // Funciones puras de validación, independientes de React,
@@ -17,6 +18,21 @@ export function validarNombreCandidato(nombre) {
   if (partes.length < 2) {
     return "Ingrese nombre y apellido del candidato.";
   }
+  return null;
+}
+
+// Nueva validación para el correo electrónico del candidato
+export function validarCorreoCandidato(correo) {
+  if (!correo || correo.trim() === "") {
+    return "El correo electrónico es obligatorio.";
+  }
+
+  const formatoCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!formatoCorreo.test(correo.trim())) {
+    return "Ingrese un correo electrónico válido.";
+  }
+
   return null;
 }
 
@@ -47,6 +63,7 @@ export function validarArchivoCV(archivo) {
 export function validarFormulario(datos) {
   return {
     nombreCandidato: validarNombreCandidato(datos.nombreCandidato),
+    email: validarCorreoCandidato(datos.email),
     familiaCargo: validarFamiliaCargo(datos.familiaCargo),
     nombreCargo: validarNombreCargo(datos.nombreCargo),
     cv: validarArchivoCV(datos.cv),

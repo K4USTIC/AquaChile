@@ -1,29 +1,46 @@
-// src/components/login/login.jsx
+
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { validarFormularioLogin, formularioTieneErrores } from "../../utils/validaciones";
+import {
+  validarFormularioLogin,
+  formularioTieneErrores,
+} from "../../utils/validaciones";
+import { iniciarSesion } from "../../services/authService";
 import "./login.css";
 
 function Login() {
   const [correo, setCorreo] = useState("");
   const [password, setPassword] = useState("");
-  const [errores, setErrores] = useState({}); // Ahora manejamos un objeto de errores
+  const [errores, setErrores] = useState({});
+  const [errorServidor, setErrorServidor] = useState("");
+  const [cargando, setCargando] = useState(false);
+
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    
+    setErrorServidor("");
+
     const datosFormulario = { correo, password };
     const nuevosErrores = validarFormularioLogin(datosFormulario);
+
     setErrores(nuevosErrores);
 
-    // Si la función detecta algún error, detenemos el ingreso
     if (formularioTieneErrores(nuevosErrores)) {
       return;
     }
 
-    // Si pasa todas las validaciones, ingresa al Dashboard
-    navigate("/dashboard");
+    try {
+      setCargando(true);
+
+      await iniciarSesion(correo, password);
+
+      navigate("/dashboard");
+    } catch (error) {
+      setErrorServidor(error.message);
+    } finally {
+      setCargando(false);
+    }
   };
 
   return (
@@ -31,7 +48,9 @@ function Login() {
       <div className="login-card">
         <div className="login-header">
           <h1 className="login-title">AquaChile</h1>
-          <p className="login-subtitle">Acceso Exclusivo Selección y Evaluación</p>
+          <p className="login-subtitle">
+            Acceso Exclusivo Selección y Evaluación
+          </p>
         </div>
 
         <form onSubmit={handleLogin} className="login-form" noValidate>
@@ -43,9 +62,12 @@ function Login() {
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
               placeholder="usuario@aquachile.com"
+              disabled={cargando}
             />
-            {/* Mensaje de error individual para el correo */}
-            {errores.correo && <p className="login-error-text">{errores.correo}</p>}
+
+            {errores.correo && (
+              <p className="login-error-text">{errores.correo}</p>
+            )}
           </div>
 
           <div className="form-group">
@@ -56,22 +78,28 @@ function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
+              disabled={cargando}
             />
-            {/* Mensaje de error individual para la contraseña */}
-            {errores.password && <p className="login-error-text">{errores.password}</p>}
+
+            {errores.password && (
+              <p className="login-error-text">{errores.password}</p>
+            )}
           </div>
 
-          <button type="submit" className="login-btn">
-            Ingresar al Panel
+          {errorServidor && (
+            <p className="login-error-text" role="alert">
+              {errorServidor}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            className="login-btn"
+            disabled={cargando}
+          >
+            {cargando ? "Verificando..." : "Ingresar al Panel"}
           </button>
         </form>
-
-        <div className="login-demo">
-          <p><strong>Modo de prueba (Demo):</strong></p>
-          <p>
-            Ingresa un correo <code>@aquachile.com</code> y una clave válida (ej: <code>AquaChile2026!</code>) para ingresar al Dashboard.
-          </p>
-        </div>
       </div>
     </div>
   );

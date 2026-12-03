@@ -1,0 +1,82 @@
+.public-layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: sans-serif;
+}
+
+.home-navbar {
+  background-color: #111111;
+  padding: 1.2rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  flex-shrink: 0;
+}
+
+.home-navbar .logo {
+  color: white;
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  cursor: pointer;
+}
+
+.navbar-buttons {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.nav-btn {
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  transition: all 0.3s ease;
+}
+
+.nav-btn:hover {
+  color: #a0c4ff;
+}
+
+.nav-btn-outline {
+  border: 1px solid white;
+  border-radius: 4px;
+}
+
+.nav-btn-outline:hover {
+  background-color: white;
+  color: #111111;
+}
+
+.public-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 600px) {
+  .home-navbar {
+    padding: 1rem;
+  }
+
+  .home-navbar .logo {
+    font-size: 1.4rem;
+  }
+
+  .navbar-buttons {
+    gap: 0.3rem;
+  }
+
+  .nav-btn {
+    font-size: 0.8rem;
+    padding: 0.5rem;
+  }
+}

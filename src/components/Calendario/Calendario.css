@@ -1,0 +1,111 @@
+
+/* Contenedor principal */
+.dashboard-container {
+  width: 100%;
+}
+
+/* Encabezado */
+.dashboard-header {
+  margin-bottom: 2rem;
+}
+
+.dashboard-header h1 {
+  color: #1e3a8a;
+  margin-bottom: 0.5rem;
+}
+
+.dashboard-header p {
+  color: #64748b;
+}
+
+/* Tarjetas de indicadores */
+.dashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.kpi-card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+.kpi-card h3 {
+  color: #475569;
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.kpi-number {
+  color: #1e3a8a;
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Tabla de entrevistas */
+.dashboard-table-section {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+  overflow-x: auto;
+}
+
+.table-header-controls {
+  margin-bottom: 1rem;
+}
+
+.table-header-controls h2 {
+  color: #1e3a8a;
+  font-size: 1.25rem;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dashboard-table th {
+  background: #f1f5f9;
+  color: #334155;
+  font-weight: 600;
+}
+
+.dashboard-table td {
+  color: #475569;
+}
+
+/* Estados */
+.estado-badge {
+  display: inline-block;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.estado-programada {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.estado-cancelada {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.estado-realizada {
+  background: #dcfce7;
+  color: #15803d;
+}
