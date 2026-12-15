@@ -1,3 +1,5 @@
+// Datos de ejemplo. Ya NO se usan en la app (ahora todo viene de Supabase):
+// quedan solo como datos de prueba para los tests (src/test/mockServicioSolicitudes.js).
 // src/constants/mockSolicitudes.js
 
 export const MOCK_SOLICITUDES = [

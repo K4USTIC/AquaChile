@@ -1,0 +1,380 @@
+.gestion-ofertas {
+  max-width: 1140px;
+  margin: 0 auto;
+  padding: 28px 20px 56px;
+  color: #0f172a;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.gestion-ofertas__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.gestion-ofertas__title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: #0a2540;
+}
+
+.gestion-ofertas__subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: #475569;
+}
+
+.gestion-ofertas__section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 30px 0 14px;
+}
+
+.gestion-ofertas__section-title {
+  margin: 0;
+  font-size: 1.18rem;
+  font-weight: 700;
+  color: #0a2540;
+}
+
+.gestion-ofertas__count {
+  background: #e0f2fe;
+  color: #0369a1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+/* Botón principal */
+.btn-nueva-oferta {
+  background: #0284c7;
+  color: #ffffff;
+  border: none;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.25);
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-nueva-oferta:hover:not(:disabled) {
+  background: #0369a1;
+  transform: translateY(-1px);
+}
+
+.btn-nueva-oferta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-borrador-oferta {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-borrador-oferta:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+/* Tarjeta de formulario */
+.gestion-form-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  padding: 22px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.gestion-form-card__title {
+  margin: 0 0 16px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0a2540;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.gestion-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 768px) {
+  .gestion-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.gestion-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gestion-field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.gestion-input,
+.gestion-select,
+.gestion-textarea {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gestion-input:focus,
+.gestion-select:focus,
+.gestion-textarea:focus {
+  outline: none;
+  border-color: #0284c7;
+  box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+}
+
+.gestion-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+/* Tablas corporativas */
+.tabla-aqua-wrapper {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  overflow-x: auto;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+}
+
+.tabla-aqua {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.tabla-aqua th {
+  text-align: left;
+  padding: 13px 16px;
+  background: #f8fafc;
+  color: #475569;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #cbd5e1;
+  font-weight: 700;
+}
+
+.tabla-aqua td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #1e293b;
+  vertical-align: middle;
+}
+
+.tabla-aqua tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tabla-aqua tbody tr:hover {
+  background: #f8fafc;
+}
+
+.cargo-titulo {
+  font-weight: 600;
+  color: #0a2540;
+}
+
+.cargo-sub {
+  display: block;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 2px;
+}
+
+/* Badges de estado */
+.badge-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.badge-estado::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badge-estado--publicada {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.badge-estado--borrador {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.badge-estado--cerrada {
+  background: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fca5a5;
+}
+
+/* Botones de acciones en tabla */
+.acciones-grupo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-accion {
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  white-space: nowrap;
+}
+
+.btn-accion:hover {
+  transform: translateY(-1px);
+}
+
+.btn-accion--editar {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #bae6fd;
+}
+
+.btn-accion--editar:hover {
+  background: #bae6fd;
+}
+
+.btn-accion--publicar {
+  background: #dcfce7;
+  color: #15803d;
+  border-color: #bbf7d0;
+}
+
+.btn-accion--publicar:hover {
+  background: #bbf7d0;
+}
+
+.btn-accion--despublicar {
+  background: #fef3c7;
+  color: #b45309;
+  border-color: #fde68a;
+}
+
+.btn-accion--despublicar:hover {
+  background: #fde68a;
+}
+
+.btn-accion--cerrar {
+  background: #fee2e2;
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.btn-accion--cerrar:hover {
+  background: #fecaca;
+}
+
+.btn-accion--reabrir {
+  background: #f1f5f9;
+  color: #334155;
+  border-color: #cbd5e1;
+}
+
+.btn-accion--reabrir:hover {
+  background: #e2e8f0;
+}
+
+.btn-accion--descargar {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #0284c7;
+}
+
+.btn-accion--descargar:hover {
+  background: #0369a1;
+}
+
+.carpeta-code {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  padding: 4px 9px;
+  border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.84rem;
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.gestion-alerta-exito {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.gestion-alerta-error {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.tabla-vacia {
+  text-align: center;
+  padding: 28px 16px !important;
+  color: #64748b !important;
+}

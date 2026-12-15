@@ -1,5 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+import "./global.css"; // tipografia global
 import App from "./App";
 
 const rootElement = document.getElementById("root");

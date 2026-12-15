@@ -1,80 +1,175 @@
-// src/components/login/login.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { validarFormularioLogin, formularioTieneErrores } from "../../utils/validaciones";
+import {
+  iniciarSesion,
+  iniciarSesionEntraID,
+} from "../../services/authService";
 import "./login.css";
 
-function Login() {
-  const [correo, setCorreo] = useState("");
-  const [password, setPassword] = useState("");
-  const [errores, setErrores] = useState({}); // Ahora manejamos un objeto de errores
+const CUENTAS_ENTRA_DEMO = [
+  {
+    email: "analista@aquachile.cl",
+    rol: "Analista",
+    cargo: "Reclutamiento y Selección",
+  },
+  {
+    email: "evaluador@aquachile.cl",
+    rol: "Evaluador",
+    cargo: "Evaluación Psicolaboral",
+  },
+  {
+    email: "jefatura@aquachile.cl",
+    rol: "Jefatura",
+    cargo: "Supervisión e Indicadores (Solo lectura)",
+  },
+];
+
+export default function Login() {
   const navigate = useNavigate();
+  const [email, setEmail] = useState("evaluador@aquachile.cl");
+  const [password, setPassword] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  const [mostrarEntraID, setMostrarEntraID] = useState(false);
 
-  const handleLogin = (e) => {
+  function redirigirPorRol(usuario) {
+    const rol = String(usuario?.rol || "").toLowerCase();
+    if (rol === "jefatura") {
+      navigate("/jefatura", { replace: true });
+    } else {
+      navigate("/dashboard", { replace: true });
+    }
+  }
+
+  async function manejarLogin(e) {
     e.preventDefault();
-    
-    const datosFormulario = { correo, password };
-    const nuevosErrores = validarFormularioLogin(datosFormulario);
-    setErrores(nuevosErrores);
+    setError("");
 
-    // Si la función detecta algún error, detenemos el ingreso
-    if (formularioTieneErrores(nuevosErrores)) {
+    const correo = email.trim().toLowerCase();
+    if (!correo.endsWith("@aquachile.cl") && correo !== "evaluador@aquachile.com") {
+      setError("Debes utilizar un correo corporativo con dominio @aquachile.cl.");
+      return;
+    }
+    if (!password) {
+      setError("Ingresa tu contraseña corporativa.");
       return;
     }
 
-    // Si pasa todas las validaciones, ingresa al Dashboard
-    navigate("/dashboard");
-  };
+    setCargando(true);
+    try {
+      const usuario = await iniciarSesion(correo, password);
+      redirigirPorRol(usuario);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  async function ingresarConEntraID(cuenta) {
+    setError("");
+    setCargando(true);
+    try {
+      const usuario = await iniciarSesionEntraID(cuenta.email);
+      redirigirPorRol(usuario);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setCargando(false);
+    }
+  }
 
   return (
-    <div className="login-container">
+    <section className="login-page">
       <div className="login-card">
-        <div className="login-header">
-          <h1 className="login-title">AquaChile</h1>
-          <p className="login-subtitle">Acceso Exclusivo Selección y Evaluación</p>
+        <div className="login-brand">
+          <h1>AquaChile</h1>
+          <p>Acceso Exclusivo Selección y Evaluación</p>
         </div>
 
-        <form onSubmit={handleLogin} className="login-form" noValidate>
-          <div className="form-group">
-            <label htmlFor="correo">Correo Institucional</label>
+        {error && <div className="login-error">{error}</div>}
+
+        <form onSubmit={manejarLogin} noValidate>
+          <div className="login-field">
+            <label htmlFor="correo_institucional">Correo Institucional</label>
             <input
-              id="correo"
+              id="correo_institucional"
               type="email"
-              value={correo}
-              onChange={(e) => setCorreo(e.target.value)}
-              placeholder="usuario@aquachile.com"
+              className="login-input"
+              placeholder="usuario@aquachile.cl"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
             />
-            {/* Mensaje de error individual para el correo */}
-            {errores.correo && <p className="login-error-text">{errores.correo}</p>}
+            <span className="login-hint">
+              Dominio corporativo habilitado: @aquachile.cl
+            </span>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="password">Contraseña</label>
+          <div className="login-field">
+            <label htmlFor="password_institucional">Contraseña</label>
             <input
-              id="password"
+              id="password_institucional"
               type="password"
+              className="login-input"
+              placeholder="•••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
+              required
             />
-            {/* Mensaje de error individual para la contraseña */}
-            {errores.password && <p className="login-error-text">{errores.password}</p>}
           </div>
 
-          <button type="submit" className="login-btn">
-            Ingresar al Panel
+          <button
+            type="submit"
+            className="btn-login-submit"
+            disabled={cargando}
+          >
+            {cargando ? "Validando acceso..." : "Ingresar al Panel"}
           </button>
         </form>
 
-        <div className="login-demo">
-          <p><strong>Modo de prueba (Demo):</strong></p>
-          <p>
-            Ingresa un correo <code>@aquachile.com</code> y una clave válida (ej: <code>AquaChile2026!</code>) para ingresar al Dashboard.
-          </p>
-        </div>
+        <div className="login-divider">o acceso corporativo SSO</div>
+
+        <button
+          type="button"
+          className="btn-entra-id"
+          disabled={cargando}
+          onClick={() => setMostrarEntraID((prev) => !prev)}
+        >
+          <svg width="18" height="18" viewBox="0 0 21 21" aria-hidden="true">
+            <rect x="1" y="1" width="9" height="9" fill="#f25022" />
+            <rect x="11" y="1" width="9" height="9" fill="#7fba00" />
+            <rect x="1" y="11" width="9" height="9" fill="#00a4ef" />
+            <rect x="11" y="11" width="9" height="9" fill="#ffb900" />
+          </svg>
+          Continuar con Microsoft Entra ID (Simulado)
+        </button>
+
+        {mostrarEntraID && (
+          <div className="entra-panel">
+            <p className="entra-panel__titulo">
+              Selecciona una cuenta corporativa de prueba (@aquachile.cl):
+            </p>
+            <div className="entra-cuentas">
+              {CUENTAS_ENTRA_DEMO.map((cuenta) => (
+                <button
+                  key={cuenta.email}
+                  type="button"
+                  className="entra-cuenta-btn"
+                  disabled={cargando}
+                  onClick={() => ingresarConEntraID(cuenta)}
+                >
+                  <div>
+                    <span className="entra-cuenta-correo">{cuenta.email}</span>
+                    <span className="entra-cuenta-cargo">{cuenta.cargo}</span>
+                  </div>
+                  <span className="entra-rol-pill">{cuenta.rol}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }
-
-export default Login;

@@ -1,3 +1,4 @@
+
 // src/utils/validaciones.test.js
 // Pruebas unitarias de las funciones puras de validación (no necesitan React).
 import { describe, it, expect } from "vitest";
@@ -8,6 +9,7 @@ import {
   validarArchivoCV,
   validarFormulario,
   formularioTieneErrores,
+  validarCorreoCandidato,
   validarCorreoInstitucional,
   validarPasswordSegura,
   validarFormularioLogin,
@@ -70,9 +72,35 @@ describe("validarArchivoCV", () => {
   );
 });
 
+describe("validarCorreoCandidato", () => {
+  it("acepta un correo válido", () => {
+    expect(validarCorreoCandidato("juan@gmail.com")).toBeNull();
+  });
+
+  it("acepta un correo con espacios al principio o al final", () => {
+    expect(validarCorreoCandidato("  juan@gmail.com  ")).toBeNull();
+  });
+
+  it("exige el correo electrónico", () => {
+    expect(validarCorreoCandidato("")).toBe("El correo electrónico es obligatorio.");
+    expect(validarCorreoCandidato("   ")).toBe("El correo electrónico es obligatorio.");
+  });
+
+  it.each([
+    "juan",
+    "juan@gmail",
+    "juan@",
+    "@gmail.com",
+    "juan gmail.com",
+  ])("rechaza un correo con formato incorrecto: %s", (correo) => {
+    expect(validarCorreoCandidato(correo)).toBe("Ingrese un correo electrónico válido.");
+  });
+});
+
 describe("validarFormulario y formularioTieneErrores", () => {
   const datosValidos = {
     nombreCandidato: "Juan Pérez",
+    email: "juan@gmail.com",
     familiaCargo: "Finanzas",
     nombreCargo: "Analista Contable",
     cv: archivo("cv.pdf", "application/pdf"),
@@ -80,12 +108,24 @@ describe("validarFormulario y formularioTieneErrores", () => {
 
   it("un formulario completo no tiene errores", () => {
     const errores = validarFormulario(datosValidos);
-    expect(errores).toEqual({ nombreCandidato: null, familiaCargo: null, nombreCargo: null, cv: null });
+    expect(errores).toEqual({
+      nombreCandidato: null,
+      email: null,
+      familiaCargo: null,
+      nombreCargo: null,
+      cv: null,
+    });
     expect(formularioTieneErrores(errores)).toBe(false);
   });
 
   it("un formulario vacío reporta un error por cada campo", () => {
-    const errores = validarFormulario({ nombreCandidato: "", familiaCargo: "", nombreCargo: "", cv: null });
+    const errores = validarFormulario({
+      nombreCandidato: "",
+      email: "",
+      familiaCargo: "",
+      nombreCargo: "",
+      cv: null,
+    });
     expect(Object.values(errores).every((e) => typeof e === "string")).toBe(true);
     expect(formularioTieneErrores(errores)).toBe(true);
   });
@@ -94,6 +134,7 @@ describe("validarFormulario y formularioTieneErrores", () => {
     const errores = validarFormulario({ ...datosValidos, cv: null });
     expect(errores.cv).toBe("Debe adjuntar el Curriculum Vitae.");
     expect(errores.nombreCandidato).toBeNull();
+    expect(errores.email).toBeNull();
     expect(formularioTieneErrores(errores)).toBe(true);
   });
 
